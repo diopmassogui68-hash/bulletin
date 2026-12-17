@@ -1,0 +1,126 @@
+@import "tailwindcss";
+
+/*
+  Direction : le cahier de notes de l'enseignant(e).
+  Papier blanc, encre bleu-noir, stylo bleu pour ce qui est saisi,
+  rouge de la marge Seyès pour la marge du registre et ce qui est sous la moyenne.
+*/
+@theme inline {
+  --font-sans: var(--font-lexend);
+  --color-fond: #eef0f4;
+  --color-papier: #ffffff;
+  --color-encre: #17203a;
+  --color-crayon: #5b6275;
+  --color-trait: #dde1ea;
+  --color-bic: #2346c8;
+  --color-bic-fonce: #1a37a3;
+  --color-bic-l: #e8edfb;
+  --color-marge: #d5332f;
+  --color-marge-l: #fcebea;
+  --color-seyes: #c9d3ee;
+}
+
+html { font-size: 17px; }
+body { background: var(--color-fond); color: var(--color-encre); line-height: 1.45; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: 0.55; }
+:focus-visible { outline: 3px solid var(--color-bic); outline-offset: 2px; }
+::selection { background: var(--color-bic-l); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+/* ---------- Contrôles ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 44px; padding: 0 1rem; border-radius: 6px;
+  border: 1.5px solid var(--color-trait); background: #fff; color: var(--color-encre);
+  font-weight: 700; white-space: nowrap;
+}
+.btn:hover { border-color: var(--color-encre); }
+.btn-pri { background: var(--color-bic); border-color: var(--color-bic); color: #fff; }
+.btn-pri:hover { background: var(--color-bic-fonce); border-color: var(--color-bic-fonce); }
+.btn-danger { color: var(--color-marge); border-color: #f0c4c2; }
+.btn-danger:hover { border-color: var(--color-marge); }
+.btn-grand { min-height: 52px; padding: 0 1.5rem; font-size: 1.05rem; }
+.lien { color: var(--color-bic); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+.champ {
+  width: 100%; min-height: 46px; border: 1.5px solid var(--color-trait); border-radius: 6px;
+  padding: 0.55rem 0.8rem; background: #fff; outline: none;
+}
+.champ:focus { border-color: var(--color-bic); box-shadow: 0 0 0 3px var(--color-bic-l); }
+.etiquette { display: block; font-weight: 700; margin: 1.1rem 0 0.4rem; }
+.aide { color: var(--color-crayon); font-size: 0.94rem; }
+
+/* Groupe de choix exclusifs (période, base, tri…) */
+.choix { display: inline-flex; flex-wrap: nowrap; max-width: 100%; overflow-x: auto; border: 1.5px solid var(--color-trait); border-radius: 6px; background: #fff; }
+.choix > button { flex: none; min-height: 44px; padding: 0 1rem; font-weight: 700; color: var(--color-crayon); border-right: 1.5px solid var(--color-trait); }
+.choix > button:last-child { border-right: 0; }
+.choix > button:hover { color: var(--color-encre); background: #f6f7fa; }
+.choix > button[aria-pressed="true"] { background: var(--color-encre); color: #fff; }
+
+/* ---------- Le registre (grille des notes) ---------- */
+.registre-cadre { overflow: auto; background: #fff; border: 1.5px solid var(--color-trait); border-radius: 6px; max-height: calc(100vh - 250px); min-height: 220px; }
+.registre { border-collapse: separate; border-spacing: 0; width: 100%; font-variant-numeric: tabular-nums; }
+.registre th {
+  position: sticky; top: 0; z-index: 3; background: #fff;
+  padding: 0.55rem 0.5rem; font-size: 0.86rem; font-weight: 700; color: var(--color-crayon);
+  text-align: center; white-space: nowrap; border-bottom: 2px solid var(--color-encre);
+}
+.registre th .bareme { display: block; font-weight: 400; color: var(--color-encre); font-size: 0.8rem; }
+.registre th.mat { white-space: normal; min-width: 5.5rem; max-width: 9rem; line-height: 1.2; }
+.registre td { height: 40px; padding: 0 0.35rem; text-align: center; white-space: nowrap; border-bottom: 1px solid var(--color-seyes); }
+.registre tbody tr:hover td, .registre tbody tr:focus-within td { background: #f6f8fe; }
+/* La marge rouge du cahier sépare les noms des notes */
+.registre .eleve {
+  position: sticky; left: 0; z-index: 2; background: #fff; text-align: left;
+  min-width: 190px; padding-left: 0.9rem; font-weight: 700; border-right: 2px solid var(--color-marge);
+}
+.registre th.eleve { z-index: 4; text-align: left; }
+.registre .num { display: inline-block; width: 1.9rem; color: var(--color-crayon); font-weight: 400; }
+.registre .calc { color: var(--color-encre); }
+.registre .moy { font-weight: 700; font-size: 1.06rem; }
+.registre .sous { color: var(--color-marge); }
+.registre .sep { border-left: 1.5px solid var(--color-trait); }
+
+/* Une note se lit comme écrite au stylo bleu */
+.note {
+  width: 64px; height: 32px; text-align: center; font: inherit; font-size: 1.1rem; font-weight: 700;
+  color: var(--color-bic); background: #f4f6fc; border: 1.5px solid transparent; border-radius: 4px; outline: none;
+}
+.note:not(:placeholder-shown) { background: transparent; }
+.note:hover { border-color: var(--color-trait); }
+.note:focus { background: #fff; border-color: var(--color-bic); box-shadow: 0 0 0 3px var(--color-bic-l); }
+.note.err { color: var(--color-marge); background: var(--color-marge-l); border-color: var(--color-marge); }
+
+.rang-1 { color: var(--color-bic); }
+
+#zone-impression { display: none; }
+
+@media (max-width: 760px) {
+  html { font-size: 16px; }
+  .registre .eleve { min-width: 150px; }
+  .registre-cadre { max-height: none; }
+}
+
+/* ---------- Impression ---------- */
+@media print {
+  body { background: #fff; }
+  body > *:not(#zone-impression) { display: none !important; }
+  #zone-impression { display: block; font-family: Arial, sans-serif; color: #000; font-size: 11pt; }
+  .p-head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #000; padding-bottom: 8px; margin-bottom: 12px; }
+  .p-ecole { font-weight: 700; font-size: 10pt; }
+  .p-head h1 { font-size: 15pt; margin: 4px 0; font-weight: 700; }
+  .p-sub { font-size: 10pt; }
+  .p-date { font-size: 9pt; text-align: right; }
+  .p-table { width: 100%; border-collapse: collapse; }
+  .p-table th, .p-table td { border: 1px solid #000; padding: 4px 6px; font-size: 10pt; }
+  .p-table th { background: #e8e8e8; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .p-table td.n { text-align: center; }
+  .p-table tr { page-break-inside: avoid; }
+  .p-foot { display: flex; justify-content: space-between; margin-top: 16px; font-size: 10pt; }
+  .p-sign { text-align: center; min-width: 220px; }
+  .p-sign div { margin-top: 50px; border-top: 1px dotted #000; }
+}

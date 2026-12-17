@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cahier de Notes</title>
+<style>
+:root{
+  --bg:#f5f1ea; --card:#fff; --ink:#1c2b27; --muted:#5f6d68; --line:#e4ddd1;
+  --pri:#1f6f5c; --pri-d:#175646; --pri-l:#e6f2ee; --acc:#d9952b; --acc-l:#fbf0dc;
+  --red:#c0392b; --red-l:#fdecea; --radius:16px; --shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(40,30,10,.06);
+}
+*{box-sizing:border-box}
+html{font-size:17px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;line-height:1.45}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3{margin:0;line-height:1.2}
+.hidden{display:none!important}
+
+/* Topbar */
+.topbar{position:sticky;top:0;z-index:20;background:var(--pri);color:#fff;display:flex;align-items:center;gap:12px;padding:10px 20px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.15rem;background:none;border:0;color:#fff;padding:6px 0}
+.logo .mark{width:34px;height:34px;border-radius:10px;background:var(--acc);display:grid;place-items:center;font-size:1.1rem}
+.topbar .sp{flex:1}
+.topbar .tb-btn{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:12px;padding:10px 16px;font-weight:600}
+.topbar .tb-btn:hover{background:rgba(255,255,255,.24)}
+.saved{font-size:.85rem;opacity:.85;display:flex;align-items:center;gap:6px}
+.saved::before{content:"";width:8px;height:8px;border-radius:50%;background:#7be0b8}
+
+main{max-width:1200px;margin:0 auto;padding:24px 20px 80px}
+
+/* Generic */
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;margin-bottom:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 20px;border-radius:12px;border:2px solid transparent;font-weight:600;background:var(--pri-l);color:var(--pri-d);transition:.15s}
+.btn:hover{filter:brightness(.97)}
+.btn.primary{background:var(--pri);color:#fff}
+.btn.primary:hover{background:var(--pri-d)}
+.btn.ghost{background:#fff;border-color:var(--line);color:var(--ink)}
+.btn.danger{background:var(--red-l);color:var(--red)}
+.btn.big{min-height:58px;font-size:1.1rem;padding:12px 28px}
+.btn.sm{min-height:40px;padding:6px 14px;font-size:.92rem}
+.hint{color:var(--muted);font-size:.95rem;margin:6px 0 14px}
+label.f{display:block;font-weight:600;margin:14px 0 6px}
+input.in,textarea.in{width:100%;border:2px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff;outline:none;transition:.15s}
+input.in:focus,textarea.in:focus{border-color:var(--pri);box-shadow:0 0 0 4px var(--pri-l)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{border:2px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-weight:600;font-size:.92rem}
+.chip:hover{border-color:var(--pri);color:var(--pri)}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px;background:#f1ece3;padding:5px;border-radius:14px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{padding:10px 18px;border-radius:10px;font-weight:600;cursor:pointer;color:var(--muted)}
+.seg input:checked+label{background:#fff;color:var(--pri-d);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.seg input:focus-visible+label{outline:3px solid var(--pri)}
+
+/* Home */
+.hero{margin:8px 0 22px}
+.hero h1{font-size:2rem}
+.hero p{color:var(--muted);margin:6px 0 0;font-size:1.05rem}
+.class-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-bottom:28px}
+.class-card{text-align:left;background:#fff;border:2px solid transparent;border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;display:flex;flex-direction:column;gap:8px;min-height:150px;transition:.15s}
+.class-card:hover{border-color:var(--pri);transform:translateY(-2px)}
+.class-card .badge{align-self:flex-start;background:var(--acc-l);color:#8a5a10;font-weight:700;border-radius:10px;padding:4px 10px;font-size:.85rem}
+.class-card .nm{font-size:1.45rem;font-weight:700}
+.class-card .mt{color:var(--muted);font-size:.95rem;margin-top:auto}
+.class-card.new{border:2px dashed #c9bfae;background:transparent;box-shadow:none;align-items:center;justify-content:center;color:var(--pri);font-weight:700;font-size:1.15rem}
+.class-card.new .plus{font-size:2.2rem;line-height:1}
+.welcome{text-align:center;padding:40px 22px}
+.welcome .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:26px 0;text-align:left}
+.welcome .st{background:var(--bg);border-radius:14px;padding:16px}
+.welcome .st b{display:block;margin-bottom:4px}
+.settings-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.backup{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+
+/* Form */
+.page-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.page-head h1{font-size:1.7rem}
+.step{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--pri);color:#fff;font-size:1rem;margin-right:10px}
+.card h2{font-size:1.25rem;display:flex;align-items:center}
+.row-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.mat-row,.el-row{display:flex;align-items:center;gap:10px}
+.mat-row .m-nom{flex:1}
+.mat-row .m-bar{width:96px;text-align:center;font-weight:700}
+.mat-row .sur{color:var(--muted);font-weight:600}
+.el-row .num{width:32px;text-align:right;color:var(--muted);font-weight:600}
+.el-row input{flex:1}
+.x{width:44px;height:44px;border-radius:12px;border:0;background:#f3eee6;color:var(--muted);font-size:1.1rem;flex:none}
+.x:hover{background:var(--red-l);color:var(--red)}
+.sticky-actions{position:sticky;bottom:0;padding:14px 0;background:linear-gradient(transparent,var(--bg) 35%);display:flex;justify-content:flex-end;gap:10px}
+.danger-zone{border:2px solid var(--red-l)}
+
+/* Class */
+.class-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.eyebrow{color:var(--acc);font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:.8rem}
+.class-head h1{font-size:2rem}
+.meta{color:var(--muted)}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px}
+.tab{flex:none;border:0;background:#fff;border-radius:14px;padding:14px 22px;font-weight:700;font-size:1.02rem;color:var(--muted);box-shadow:var(--shadow);display:flex;align-items:center;gap:8px}
+.tab.on{background:var(--pri);color:#fff}
+.periods{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.per{border:2px solid var(--line);background:#fff;border-radius:999px;padding:9px 18px;font-weight:700;color:var(--muted)}
+.per.on{border-color:var(--acc);background:var(--acc-l);color:#7a4e0c}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.progress{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--muted)}
+.progress .pb{width:140px;height:10px;border-radius:99px;background:#e9e2d6;overflow:hidden}
+.progress .pb i{display:block;height:100%;background:var(--pri);border-radius:99px;transition:width .3s}
+.tip{background:var(--pri-l);color:var(--pri-d);border-radius:12px;padding:10px 14px;font-size:.93rem}
+
+/* Grid */
+.table-wrap{overflow:auto;background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);max-height:calc(100vh - 290px);min-height:200px}
+table{border-collapse:separate;border-spacing:0;width:100%}
+.grid th{position:sticky;top:0;z-index:3;background:#faf7f2;padding:10px 8px;font-size:.9rem;text-align:center;border-bottom:2px solid var(--line);white-space:nowrap}
+.grid th small{display:block;color:var(--acc);font-weight:700;font-size:.8rem}
+.grid td{padding:5px 6px;border-bottom:1px solid #f0ebe2;text-align:center;white-space:nowrap}
+.grid .name{position:sticky;left:0;z-index:2;background:#fff;text-align:left;font-weight:600;min-width:200px;padding-left:14px;border-right:2px solid var(--line)}
+.grid th.name{z-index:4;background:#faf7f2}
+.grid .name .n{display:inline-block;width:28px;color:var(--muted);font-weight:500}
+.grid tr:focus-within td{background:#fbf6ea}
+.grid tr:focus-within .name{background:#fbf6ea}
+input.note{width:68px;height:44px;text-align:center;font-size:1.1rem;font-weight:700;border:2px solid var(--line);border-radius:10px;outline:none;background:#fff}
+input.note:not(:placeholder-shown){background:#eef7f3;border-color:#cfe5dc}
+input.note:focus{border-color:var(--pri);box-shadow:0 0 0 4px var(--pri-l);background:#fff}
+input.note.err{border-color:var(--red);background:var(--red-l);color:var(--red)}
+.grid .tot{font-weight:600;color:var(--muted)}
+.grid .moy{font-weight:800;font-size:1.08rem}
+.grid .rg{font-weight:700;color:var(--pri-d);min-width:70px}
+.grid .calc{background:#fcfaf6}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:#fff;border-radius:14px;box-shadow:var(--shadow);padding:14px 16px}
+.stat .l{color:var(--muted);font-size:.85rem;font-weight:600}
+.stat .v{font-size:1.5rem;font-weight:800;margin-top:2px}
+.stat .s{font-size:.85rem;color:var(--muted)}
+.exports{display:flex;gap:8px;flex-wrap:wrap}
+
+/* Ranking */
+.rank th{background:#faf7f2;padding:12px 10px;text-align:left;font-size:.9rem;color:var(--muted);border-bottom:2px solid var(--line);position:sticky;top:0;z-index:2}
+.rank td{padding:12px 10px;border-bottom:1px solid #f0ebe2}
+.rank tr:last-child td{border-bottom:0}
+.rank .c{text-align:center}
+.rank .b{font-weight:800;font-size:1.08rem}
+.rk{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:36px;padding:0 10px;border-radius:999px;background:#f1ece3;font-weight:800}
+.rk.g1{background:#f6d77a;color:#5c4300}.rk.g2{background:#dfe3e6;color:#3a4248}.rk.g3{background:#ecc199;color:#5b3412}
+.ex{font-size:.78rem;font-weight:600;color:var(--muted);margin-left:4px}
+.ap{display:inline-block;border-radius:8px;padding:3px 10px;font-weight:700;font-size:.88rem}
+.ap-tb{background:#d6f0e3;color:#11603f}.ap-b{background:#e3f3ea;color:#2a7a52}.ap-ab{background:#e6f0f6;color:#2c5f7c}.ap-p{background:var(--acc-l);color:#8a5a10}.ap-i{background:var(--red-l);color:var(--red)}
+.warn{color:var(--acc);font-size:.82rem;font-weight:600;display:block}
+.empty{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty .ic{font-size:2.6rem}
+
+/* Toast */
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;padding:14px 22px;border-radius:14px;font-weight:600;z-index:100;transition:transform .25s;max-width:90vw;text-align:center}
+#toast.show{transform:translateX(-50%) translateY(0)}
+#toast.bad{background:var(--red)}
+
+#print-area{display:none}
+
+@media (max-width:700px){
+  html{font-size:16px}
+  main{padding:16px 12px 70px}
+  .settings-row{grid-template-columns:1fr}
+  .saved{display:none}
+  .grid .name{min-width:150px}
+  .table-wrap{max-height:none}
+}
+
+/* Print */
+@media print{
+  body{background:#fff}
+  body>*:not(#print-area){display:none!important}
+  #print-area{display:block;font-family:Arial,sans-serif;color:#000;font-size:11pt}
+  .p-head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px}
+  .p-ecole{font-weight:700;text-transform:uppercase;font-size:10pt}
+  .p-head h1{font-size:15pt;margin:4px 0}
+  .p-sub{font-size:10pt}
+  .p-date{font-size:9pt;text-align:right}
+  .p-table{width:100%;border-collapse:collapse}
+  .p-table th,.p-table td{border:1px solid #000;padding:4px 6px;font-size:10pt}
+  .p-table th{background:#e8e8e8;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .p-table td.n{text-align:center}
+  .p-table tr{page-break-inside:avoid}
+  .p-foot{display:flex;justify-content:space-between;margin-top:16px;font-size:10pt}
+  .p-sign{text-align:center;min-width:220px}
+  .p-sign div{margin-top:50px;border-top:1px dotted #000}
+}
+</style>
+<style id="page-style"></style>
+</head>
+<body>
+
+<header class="topbar">
+  <button class="logo" data-act="home"><span class="mark">📘</span><span>Cahier de Notes</span></button>
+  <div class="sp"></div>
+  <span class="saved">Enregistré automatiquement</span>
+  <button class="tb-btn hidden" id="btn-home" data-act="home">🏠 Mes classes</button>
+</header>
+
+<main id="app"></main>
+<div id="print-area"></div>
+<div id="toast"></div>
+<input type="file" id="restore-file" accept=".json,application/json" class="hidden">
+
+<script>
+/* ============ Données ============ */
+const KEY = 'cahier-notes-v1';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
+const fmt = (n, d = 2) => n == null ? '—' : n.toLocaleString('fr-FR', {minimumFractionDigits: d, maximumFractionDigits: d});
+const fmtNote = n => n == null ? '' : String(n).replace('.', ',');
+
+function load() {
+  try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.classes)) return d; } catch (e) {}
+  return {ecole: '', enseignant: '', classes: [], last: null};
+}
+let db = load();
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(db)); }
+  catch (e) { toast("Impossible d'enregistrer ! Faites une copie de sécurité.", true); }
+}
+
+let ui = {view: 'home', classId: null, tab: 'notes', p: 0, editId: null};
+if (db.last && db.classes.some(c => c.id === db.last)) { ui.view = 'class'; ui.classId = db.last; }
+
+const cur = () => db.classes.find(c => c.id === ui.classId);
+
+function anneeScolaire() {
+  const d = new Date(), y = d.getFullYear();
+  return d.getMonth() >= 7 ? `${y}-${y + 1}` : `${y - 1}-${y}`;
+}
+function perLabel(c, p) { const t = c.typePeriode.toLowerCase(); return (p === 0 ? '1er ' : (p + 1) + 'e ') + t; }
+function perShort(c, p) { return c.typePeriode[0].toUpperCase() + (p + 1); }
+
+function getNote(c, p, e, m) { const v = c.notes[p]?.[e]?.[m]; return v == null ? null : v; }
+function setNote(c, p, e, m, v) {
+  c.notes[p] = c.notes[p] || {};
+  c.notes[p][e] = c.notes[p][e] || {};
+  if (v == null) delete c.notes[p][e][m]; else c.notes[p][e][m] = v;
+}
+
+/* ============ Calculs ============ */
+function rank(rows) {
+  const vals = rows.map(r => r.moy).filter(v => v != null);
+  rows.forEach(r => {
+    if (r.moy == null) { r.rang = null; r.ex = false; return; }
+    r.rang = 1 + vals.filter(v => v > r.moy).length;          // 1, 1, 3 : pas de 2e après deux 1ers
+    r.ex = vals.filter(v => v === r.moy).length > 1;
+  });
+  return rows;
+}
+function calcPeriode(c, p) {
+  const nbMat = c.matieres.length;
+  return rank(c.eleves.map((e, i) => {
+    let total = 0, max = 0, n = 0;
+    c.matieres.forEach(m => { const v = getNote(c, p, e.id, m.id); if (v != null) { total += v; max += m.bareme; n++; } });
+    return {e, i, total: round2(total), max, n, manque: nbMat - n, moy: max > 0 ? round2(total / max * c.base) : null};
+  }));
+}
+function calcAnnuel(c) {
+  const per = Array.from({length: c.periodes}, (_, p) => calcPeriode(c, p));
+  return rank(c.eleves.map((e, i) => {
+    const moys = per.map(pr => pr[i].moy);
+    const ok = moys.filter(v => v != null);
+    return {e, i, moys, manque: c.periodes - ok.length, moy: ok.length ? round2(ok.reduce((a, b) => a + b, 0) / ok.length) : null};
+  }));
+}
+function stats(rows, base) {
+  const v = rows.map(r => r.moy).filter(x => x != null);
+  const moyC = v.length ? round2(v.reduce((a, b) => a + b, 0) / v.length) : null;
+  const reussi = v.filter(x => x >= base / 2).length;
+  return {eff: rows.length, classes: v.length, moyC, max: v.length ? Math.max(...v) : null, min: v.length ? Math.min(...v) : null,
+          reussi, taux: v.length ? Math.round(reussi / v.length * 100) : null};
+}
+function apprec(moy, base) {
+  if (moy == null) return null;
+  const r = moy / base;
+  if (r >= .8) return ['Très bien', 'tb'];
+  if (r >= .7) return ['Bien', 'b'];
+  if (r >= .6) return ['Assez bien', 'ab'];
+  if (r >= .5) return ['Passable', 'p'];
+  return ['Insuffisant', 'i'];
+}
+const rangTxt = (r, long) => r.rang == null ? '—' : (r.rang === 1 ? '1er' : r.rang + 'e') + (r.ex ? (long ? ' ex æquo' : ' ex') : '');
+const byRank = (a, b) => (a.rang ?? 1e9) - (b.rang ?? 1e9) || a.e.nom.localeCompare(b.e.nom, 'fr');
+
+/* ============ Rendu ============ */
+function render() {
+  $('#btn-home').classList.toggle('hidden', ui.view === 'home');
+  const app = $('#app');
+  if (ui.view === 'form') app.innerHTML = viewForm();
+  else if (ui.view === 'class' && cur()) app.innerHTML = viewClass();
+  else { ui.view = 'home'; app.innerHTML = viewHome(); }
+  if (ui.view === 'class' && ui.tab === 'notes') updateGrid();
+  window.scrollTo(0, 0);
+}
+
+function viewHome() {
+  const settings = `
+  <section class="card">
+    <h2>🏫 Informations pour les impressions</h2>
+    <p class="hint">Ces informations apparaissent en haut des tableaux imprimés.</p>
+    <div class="settings-row">
+      <div><label class="f" for="s-ecole">Nom de l'école</label><input class="in" id="s-ecole" value="${esc(db.ecole)}" placeholder="Ex : École Élémentaire Medina 2"></div>
+      <div><label class="f" for="s-ens">Enseignant(e)</label><input class="in" id="s-ens" value="${esc(db.enseignant)}" placeholder="Ex : Mme Diop"></div>
+    </div>
+    <div class="backup">
+      <button class="btn ghost" data-act="backup">💾 Faire une copie de sécurité</button>
+      <button class="btn ghost" data-act="restore">📂 Restaurer une copie</button>
+    </div>
+    <p class="hint">Conseil : faites une copie de sécurité chaque semaine sur une clé USB.</p>
+  </section>`;
+
+  if (!db.classes.length) return `
+  <section class="card welcome">
+    <div style="font-size:3rem">📘</div>
+    <h1 style="font-size:2rem;margin-top:8px">Bienvenue dans votre Cahier de Notes</h1>
+    <p class="hint" style="font-size:1.08rem">Tout se calcule tout seul : moyennes, rangs, moyenne annuelle.</p>
+    <div class="steps">
+      <div class="st"><b>1. Créez votre classe</b>Les matières, leur barème (sur 20, 40, 70…) et la liste des élèves.</div>
+      <div class="st"><b>2. Tapez les notes</b>Les moyennes et les rangs apparaissent immédiatement.</div>
+      <div class="st"><b>3. Imprimez</b>Le classement, en papier, Excel ou CSV, en un clic.</div>
+    </div>
+    <button class="btn primary big" data-act="new">＋ Créer ma première classe</button>
+  </section>${settings}`;
+
+  return `
+  <section class="hero"><h1>Mes classes</h1><p>Touchez une classe pour saisir les notes et voir le classement.</p></section>
+  <div class="class-grid">
+    ${db.classes.map(c => `
+      <button class="class-card" data-act="open" data-id="${c.id}">
+        <span class="badge">${esc(c.annee)}</span>
+        <span class="nm">${esc(c.nom)}</span>
+        <span class="mt">👧🏾 ${c.eleves.length} élèves · 📚 ${c.matieres.length} matières</span>
+      </button>`).join('')}
+    <button class="class-card new" data-act="new"><span class="plus">＋</span>Créer une classe</button>
+  </div>${settings}`;
+}
+
+const SUGG_MAT = ['Langage', 'Lecture', 'Écriture', 'Français', 'Mathématiques', 'Calcul', 'Géométrie', 'Découverte du monde', 'Éducation religieuse', 'Éducation civique', 'Dessin', 'EPS'];
+const matRow = m => `<div class="mat-row" data-id="${m.id}">
+    <input class="in m-nom" value="${esc(m.nom)}" placeholder="Nom de la matière">
+    <span class="sur">sur</span>
+    <input class="in m-bar" value="${m.bareme ?? ''}" inputmode="numeric" placeholder="20">
+    <button class="x" data-act="del-mat" title="Retirer">✕</button></div>`;
+const elRow = (e, i) => `<div class="el-row" data-id="${e.id}"><span class="num">${i + 1}</span>
+    <input class="in el-nom" value="${esc(e.nom)}"><button class="x" data-act="del-el" title="Retirer">✕</button></div>`;
+
+function viewForm() {
+  const c = ui.editId ? db.classes.find(x => x.id === ui.editId) : null;
+  const d = c || {nom: '', annee: anneeScolaire(), base: 10, periodes: 3, typePeriode: 'Semestre', matieres: [], eleves: []};
+  const decoup = `${d.periodes}-${d.typePeriode}`;
+  const opt = (name, val, txt, checked) => `<input type="radio" name="${name}" id="${name}-${val}" value="${val}" ${checked ? 'checked' : ''}><label for="${name}-${val}">${txt}</label>`;
+  return `
+  <div class="page-head">
+    <button class="btn ghost" data-act="${c ? 'back-class' : 'home'}">← Retour</button>
+    <h1>${c ? 'Modifier la classe' : 'Nouvelle classe'}</h1>
+  </div>
+
+  <section class="card">
+    <h2><span class="step">1</span>La classe</h2>
+    <label class="f" for="f-nom">Nom de la classe</label>
+    <input class="in" id="f-nom" value="${esc(d.nom)}" placeholder="Ex : CP A">
+    <div class="chips">${['CI', 'CP', 'CE1', 'CE2', 'CM1', 'CM2'].map(n => `<button class="chip" data-act="chip-nom">${n}</button>`).join('')}</div>
+    <label class="f" for="f-annee">Année scolaire</label>
+    <input class="in" id="f-annee" value="${esc(d.annee)}" style="max-width:240px">
+    <label class="f">La moyenne est calculée sur</label>
+    <div class="seg">${opt('base', 10, 'sur 10', d.base == 10)}${opt('base', 20, 'sur 20', d.base == 20)}</div>
+    <label class="f">L'année est découpée en</label>
+    <div class="seg">${opt('dec', '3-Semestre', '3 semestres', decoup === '3-Semestre')}${opt('dec', '2-Semestre', '2 semestres', decoup === '2-Semestre')}${opt('dec', '3-Trimestre', '3 trimestres', decoup === '3-Trimestre')}</div>
+  </section>
+
+  <section class="card">
+    <h2><span class="step">2</span>Les matières et leur barème</h2>
+    <p class="hint">Pour chaque matière, indiquez la note maximale : sur 10, sur 20, sur 40, sur 70…</p>
+    <div class="row-list" id="mat-list">${d.matieres.map(matRow).join('')}</div>
+    <div style="margin-top:12px"><button class="btn" data-act="add-mat">＋ Ajouter une matière</button></div>
+    <p class="hint" style="margin-top:16px;margin-bottom:0">Ajout rapide :</p>
+    <div class="chips">${SUGG_MAT.map(n => `<button class="chip" data-act="sugg-mat">${n}</button>`).join('')}</div>
+  </section>
+
+  <section class="card">
+    <h2><span class="step">3</span>Les élèves</h2>
+    ${d.eleves.length ? `<p class="hint">${d.eleves.length} élèves dans la classe. Vous pouvez corriger un nom directement.</p>
+      <div class="row-list" id="el-list">${d.eleves.map(elRow).join('')}</div>` : '<div id="el-list"></div>'}
+    <label class="f" for="f-eleves">${d.eleves.length ? 'Ajouter de nouveaux élèves' : 'Liste des élèves'} — un nom par ligne</label>
+    <textarea class="in" id="f-eleves" rows="9" placeholder="Awa Diop&#10;Moussa Ndiaye&#10;Fatou Sow&#10;..."></textarea>
+    <p class="hint">Astuce : vous pouvez copier-coller une liste depuis Word ou Excel.</p>
+    <label style="display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer">
+      <input type="checkbox" id="f-tri" style="width:22px;height:22px"> Ranger les élèves par ordre alphabétique</label>
+  </section>
+
+  ${c ? `<section class="card danger-zone">
+    <h2>Supprimer la classe</h2>
+    <p class="hint">Attention : toutes les notes de cette classe seront effacées définitivement.</p>
+    <button class="btn danger" data-act="del-class">🗑 Supprimer cette classe</button></section>` : ''}
+
+  <div class="sticky-actions">
+    <button class="btn primary big" data-act="save-class">✔ Enregistrer la classe</button>
+  </div>`;
+}
+
+function viewClass() {
+  const c = cur();
+  if (ui.p >= c.periodes) ui.p = 0;
+  const tabs = [['notes', '✏️', 'Saisir les notes'], ['rang', '🏆', 'Classement'], ['annuel', '📅', 'Moyenne annuelle']];
+  const head = `
+  <div class="class-head">
+    <div><div class="eyebrow">Année ${esc(c.annee)}</div><h1>${esc(c.nom)}</h1>
+      <div class="meta">${c.eleves.length} élèves · ${c.matieres.length} matières · moyenne sur ${c.base}</div></div>
+    <button class="btn ghost" data-act="edit-class">⚙️ Modifier la classe</button>
+  </div>
+  <nav class="tabs">${tabs.map(([k, i, t]) => `<button class="tab ${ui.tab === k ? 'on' : ''}" data-act="tab" data-k="${k}">${i} ${t}</button>`).join('')}</nav>`;
+
+  if (!c.eleves.length || !c.matieres.length) return head + `
+    <div class="card empty"><div class="ic">📝</div>
+      <h2>Il manque ${!c.eleves.length ? 'les élèves' : 'les matières'}</h2>
+      <p>Ajoutez-les pour commencer à saisir les notes.</p>
+      <button class="btn primary big" data-act="edit-class">Compléter la classe</button></div>`;
+
+  const pers = ui.tab === 'annuel' ? '' : `<div class="periods">${Array.from({length: c.periodes}, (_, p) =>
+    `<button class="per ${ui.p === p ? 'on' : ''}" data-act="per" data-p="${p}">${perLabel(c, p)}</button>`).join('')}</div>`;
+
+  return head + pers + (ui.tab === 'notes' ? viewNotes(c) : ui.tab === 'rang' ? viewRang(c) : viewAnnuel(c));
+}
+
+function viewNotes(c) {
+  const totMax = c.matieres.reduce((a, m) => a + m.bareme, 0);
+  return `
+  <div class="bar">
+    <div class="tip">⌨️ Tapez la note puis <b>Entrée</b> pour passer à l'élève suivant. Les virgules sont acceptées (12,5).</div>
+    <div class="progress"><span id="prog-txt"></span><span class="pb"><i id="prog-bar"></i></span></div>
+  </div>
+  <div class="table-wrap">
+    <table class="grid">
+      <thead><tr>
+        <th class="name">Élève</th>
+        ${c.matieres.map(m => `<th>${esc(m.nom)}<small>sur ${m.bareme}</small></th>`).join('')}
+        <th>Total<small>sur ${totMax}</small></th><th>Moyenne<small>sur ${c.base}</small></th><th>Rang</th>
+      </tr></thead>
+      <tbody>
+      ${c.eleves.map((e, r) => `<tr data-e="${e.id}">
+        <td class="name"><span class="n">${r + 1}</span>${esc(e.nom)}</td>
+        ${c.matieres.map((m, k) => `<td><input class="note" data-e="${e.id}" data-m="${m.id}" data-r="${r}" data-c="${k}"
+            value="${fmtNote(getNote(c, ui.p, e.id, m.id))}" placeholder="–" inputmode="decimal" autocomplete="off" aria-label="${esc(e.nom)} – ${esc(m.nom)}"></td>`).join('')}
+        <td class="tot calc"></td><td class="moy calc"></td><td class="rg calc"></td>
+      </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+function updateGrid() {
+  const c = cur(); if (!c) return;
+  const rows = calcPeriode(c, ui.p);
+  let filled = 0;
+  rows.forEach(r => {
+    filled += r.n;
+    const tr = $(`tr[data-e="${r.e.id}"]`); if (!tr) return;
+    tr.querySelector('.tot').textContent = r.n ? fmt(r.total, r.total % 1 ? 2 : 0) : '—';
+    tr.querySelector('.moy').textContent = fmt(r.moy);
+    tr.querySelector('.rg').textContent = rangTxt(r);
+  });
+  const total = c.eleves.length * c.matieres.length;
+  $('#prog-txt').textContent = `Notes saisies : ${filled} / ${total}`;
+  $('#prog-bar').style.width = (total ? filled / total * 100 : 0) + '%';
+}
+
+function statsHtml(s, c, label) {
+  return `<div class="stats">
+    <div class="stat"><div class="l">Effectif</div><div class="v">${s.eff}</div><div class="s">${s.classes} classés</div></div>
+    <div class="stat"><div class="l">Moyenne de la classe</div><div class="v">${fmt(s.moyC)}</div><div class="s">sur ${c.base}</div></div>
+    <div class="stat"><div class="l">Plus forte moyenne</div><div class="v">${fmt(s.max)}</div></div>
+    <div class="stat"><div class="l">Plus faible moyenne</div><div class="v">${fmt(s.min)}</div></div>
+    <div class="stat"><div class="l">Ont la moyenne</div><div class="v">${s.reussi}</div><div class="s">${s.taux == null ? '' : s.taux + ' % de réussite'}</div></div>
+  </div>
+  <div class="bar"><h2 style="font-size:1.25rem">${label}</h2>
+    <div class="exports">
+      <button class="btn primary" data-act="print">🖨 Imprimer</button>
+      <button class="btn" data-act="xlsx">📊 Excel</button>
+      <button class="btn" data-act="csv">📄 CSV</button>
+    </div></div>`;
+}
+const rk = r => `<span class="rk ${r.rang && r.rang <= 3 ? 'g' + r.rang : ''}">${r.rang == null ? '—' : r.rang === 1 ? '1er' : r.rang + 'e'}</span>${r.ex ? '<span class="ex">ex æquo</span>' : ''}`;
+const apHtml = (m, b) => { const a = apprec(m, b); return a ? `<span class="ap ap-${a[1]}">${a[0]}</span>` : ''; };
+
+function viewRang(c) {
+  const rows = calcPeriode(c, ui.p).sort(byRank);
+  const totMax = c.matieres.reduce((a, m) => a + m.bareme, 0);
+  return statsHtml(stats(rows, c.base), c, `Classement — ${perLabel(c, ui.p)}`) + `
+  <div class="table-wrap"><table class="rank">
+    <thead><tr><th class="c">Rang</th><th>Élève</th><th class="c">Total / ${totMax}</th><th class="c">Moyenne / ${c.base}</th><th>Appréciation</th></tr></thead>
+    <tbody>${rows.map(r => `<tr>
+      <td class="c">${rk(r)}</td>
+      <td><b>${esc(r.e.nom)}</b>${r.manque && r.n ? `<span class="warn">⚠ ${r.manque} note${r.manque > 1 ? 's' : ''} manquante${r.manque > 1 ? 's' : ''}</span>` : ''}${!r.n ? '<span class="warn">Aucune note</span>' : ''}</td>
+      <td class="c">${r.n ? fmt(r.total, r.total % 1 ? 2 : 0) : '—'}</td>
+      <td class="c b">${fmt(r.moy)}</td>
+      <td>${apHtml(r.moy, c.base)}</td></tr>`).join('')}
+    </tbody></table></div>`;
+}
+
+function viewAnnuel(c) {
+  const rows = calcAnnuel(c).sort(byRank);
+  const incomplet = rows.some(r => r.moy != null && r.manque);
+  return statsHtml(stats(rows, c.base), c, 'Moyenne annuelle') +
+  (incomplet ? `<p class="tip" style="margin-bottom:12px">ℹ️ Certaines périodes n'ont pas encore de notes : la moyenne annuelle est provisoire (calculée sur les périodes disponibles).</p>` : '') + `
+  <div class="table-wrap"><table class="rank">
+    <thead><tr><th class="c">Rang</th><th>Élève</th>${Array.from({length: c.periodes}, (_, p) => `<th class="c">${perLabel(c, p)}</th>`).join('')}<th class="c">Moyenne annuelle</th><th>Appréciation</th></tr></thead>
+    <tbody>${rows.map(r => `<tr>
+      <td class="c">${rk(r)}</td><td><b>${esc(r.e.nom)}</b></td>
+      ${r.moys.map(m => `<td class="c">${fmt(m)}</td>`).join('')}
+      <td class="c b">${fmt(r.moy)}</td><td>${apHtml(r.moy, c.base)}</td></tr>`).join('')}
+    </tbody></table></div>`;
+}
+
+/* ============ Export ============ */
+function exportData() {
+  const c = cur();
+  const sub = [db.ecole, `Classe : ${c.nom}`, `Année ${c.annee}`, db.enseignant && `Enseignant(e) : ${db.enseignant}`].filter(Boolean).join(' · ');
+  let d;
+  if (ui.tab === 'annuel') {
+    const rows = calcAnnuel(c).sort(byRank);
+    d = {title: `Moyennes annuelles — ${c.nom}`, file: `Moyennes_annuelles_${c.nom}`,
+      headers: ['Rang', 'Prénom et Nom', ...Array.from({length: c.periodes}, (_, p) => perLabel(c, p)), `Moyenne annuelle /${c.base}`, 'Appréciation'],
+      rows: rows.map(r => [rangTxt(r, true), r.e.nom, ...r.moys, r.moy, apprec(r.moy, c.base)?.[0] || '']), st: stats(rows, c.base)};
+  } else {
+    const rows = calcPeriode(c, ui.p).sort(byRank);
+    const totMax = c.matieres.reduce((a, m) => a + m.bareme, 0);
+    d = {title: `Classement du ${perLabel(c, ui.p)} — ${c.nom}`, file: `Classement_${c.nom}_${perShort(c, ui.p)}`,
+      headers: ['Rang', 'Prénom et Nom', ...c.matieres.map(m => `${m.nom} /${m.bareme}`), `Total /${totMax}`, `Moyenne /${c.base}`, 'Appréciation'],
+      rows: rows.map(r => [rangTxt(r, true), r.e.nom, ...c.matieres.map(m => getNote(c, ui.p, r.e.id, m.id)), r.n ? r.total : null, r.moy, apprec(r.moy, c.base)?.[0] || '']),
+      st: stats(rows, c.base)};
+  }
+  d.subtitle = sub;
+  d.footer = [['Effectif', d.st.eff], ['Moyenne de la classe', d.st.moyC], ['Plus forte moyenne', d.st.max], ['Plus faible moyenne', d.st.min],
+              ['Élèves ayant la moyenne', `${d.st.reussi}${d.st.taux == null ? '' : ` (${d.st.taux} %)`}`]];
+  d.file = d.file.replace(/[^\p{L}\p{N}_-]+/gu, '-');
+  return d;
+}
+
+function download(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+function exportCSV() {
+  const d = exportData();
+  const cell = v => { if (v == null) return ''; if (typeof v === 'number') return String(v).replace('.', ','); v = String(v); return /[;"\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; };
+  const lines = [[d.title], [d.subtitle], [], d.headers, ...d.rows, [], ...d.footer].map(r => r.map(cell).join(';'));
+  download(new Blob(['\uFEFF' + lines.join('\r\n')], {type: 'text/csv;charset=utf-8'}), d.file + '.csv');
+  toast('✓ Fichier CSV téléchargé');
+}
+
+function printTable() {
+  const d = exportData();
+  const today = new Date().toLocaleDateString('fr-FR', {day: 'numeric', month: 'long', year: 'numeric'});
+  const cell = v => v == null ? '' : typeof v === 'number' ? fmt(v) : esc(v);
+  $('#print-area').innerHTML = `
+    <div class="p-head"><div>${db.ecole ? `<div class="p-ecole">${esc(db.ecole)}</div>` : ''}<h1>${esc(d.title)}</h1><div class="p-sub">${esc(d.subtitle)}</div></div>
+      <div class="p-date">Le ${today}</div></div>
+    <table class="p-table"><thead><tr>${d.headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>
+      <tbody>${d.rows.map(r => `<tr>${r.map((v, i) => `<td class="${i === 1 ? '' : 'n'}">${cell(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>
+    <div class="p-foot"><div>${d.footer.map(f => `${esc(f[0])} : <b>${typeof f[1] === 'number' ? (f[0] === 'Effectif' ? f[1] : fmt(f[1])) : esc(f[1] ?? '—')}</b>`).join('<br>')}</div>
+      <div class="p-sign">Signature de l'enseignant(e)<div></div></div></div>`;
+  $('#page-style').textContent = `@page{size:A4 ${d.headers.length > 7 ? 'landscape' : 'portrait'};margin:12mm}`;
+  window.print();
+}
+
+/* --- Excel (.xlsx) sans internet : petit générateur ZIP + XML --- */
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u) { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zip(files, type) {
+  const enc = new TextEncoder(), parts = [], central = []; let off = 0;
+  const dt = new Date(), time = (dt.getHours() << 11) | (dt.getMinutes() << 5) | (dt.getSeconds() >> 1),
+        date = ((dt.getFullYear() - 1980) << 9) | ((dt.getMonth() + 1) << 5) | dt.getDate();
+  for (const f of files) {
+    const name = enc.encode(f.name), data = enc.encode(f.data), crc = crc32(data);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+    h.setUint16(10, time, true); h.setUint16(12, date, true); h.setUint32(14, crc, true);
+    h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true); h.setUint16(28, 0, true);
+    parts.push(new Uint8Array(h.buffer), name, data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true);
+    c.setUint16(12, time, true); c.setUint16(14, date, true); c.setUint32(16, crc, true);
+    c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, name.length, true);
+    c.setUint32(42, off, true);
+    central.push(new Uint8Array(c.buffer), name);
+    off += 30 + name.length + data.length;
+  }
+  const cdSize = central.reduce((a, b) => a + b.length, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
+  e.setUint32(12, cdSize, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...central, new Uint8Array(e.buffer)], {type});
+}
+const colL = i => { let s = ''; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+const xesc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '');
+
+function exportXLSX() {
+  const d = exportData(), nc = d.headers.length, last = colL(nc - 1);
+  let r = 0; const rows = [], merges = [], widths = d.headers.map(h => h.length);
+  const cell = (c, v, s) => {
+    const ref = colL(c) + r;
+    if (v == null || v === '') return `<c r="${ref}" s="${s}"/>`;
+    if (typeof v === 'number') return `<c r="${ref}" s="${s}"><v>${v}</v></c>`;
+    return `<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${xesc(v)}</t></is></c>`;
+  };
+  const add = (cells, ht) => { r++; rows.push(`<row r="${r}"${ht ? ` ht="${ht}" customHeight="1"` : ''}>${cells.map((x, i) => cell(i, x[0], x[1])).join('')}</row>`); };
+  add([[d.title, 1]], 24); merges.push(`A${r}:${last}${r}`);
+  add([[d.subtitle, 0]]); merges.push(`A${r}:${last}${r}`);
+  r++;
+  add(d.headers.map(h => [h, 2]), 30); const hr = r;
+  d.rows.forEach(row => { row.forEach((v, i) => widths[i] = Math.max(widths[i], String(v ?? '').length)); add(row.map(v => [v, typeof v === 'number' ? 4 : 3])); });
+  r++;
+  d.footer.forEach(f => add([[f[0], 5], [f[1], typeof f[1] === 'number' && f[0] !== 'Effectif' ? 6 : 0]]));
+  const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="${hr}" topLeftCell="A${hr + 1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>
+<cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${Math.min(Math.max(w + 3, 9), 40)}" customWidth="1"/>`).join('')}</cols>
+<sheetData>${rows.join('')}</sheetData><mergeCells count="${merges.length}">${merges.map(m => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>
+<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="${nc > 7 ? 'landscape' : 'portrait'}"/></worksheet>`;
+  const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="15"/><color rgb="FF1F6F5C"/><name val="Calibri"/></font></fonts>
+<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE6F2EE"/><bgColor indexed="64"/></patternFill></fill></fills>
+<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FF999999"/></left><right style="thin"><color rgb="FF999999"/></right><top style="thin"><color rgb="FF999999"/></top><bottom style="thin"><color rgb="FF999999"/></bottom><diagonal/></border></borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="7">
+<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"/>
+<xf numFmtId="2" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf>
+<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+<xf numFmtId="2" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  const sheetName = xesc(d.title.replace(/[\[\]:*?\/\\]/g, ' ').slice(0, 31));
+  const files = [
+    {name: '[Content_Types].xml', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`},
+    {name: '_rels/.rels', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
+    {name: 'xl/workbook.xml', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${sheetName}" sheetId="1" r:id="rId1"/></sheets></workbook>`},
+    {name: 'xl/_rels/workbook.xml.rels', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`},
+    {name: 'xl/worksheets/sheet1.xml', data: sheet},
+    {name: 'xl/styles.xml', data: styles},
+  ];
+  download(zip(files, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'), d.file + '.xlsx');
+  toast('✓ Fichier Excel téléchargé');
+}
+
+/* ============ Formulaire classe ============ */
+function addMat(nom = '', bareme = '') {
+  $('#mat-list').insertAdjacentHTML('beforeend', matRow({id: uid(), nom, bareme}));
+  const row = $('#mat-list').lastElementChild;
+  const target = nom ? row.querySelector('.m-bar') : row.querySelector('.m-nom');
+  target.focus(); target.select();
+}
+function hasNotes(c, key, id) {
+  return c.notes.some(p => p && Object.entries(p).some(([e, ms]) => key === 'e' ? e === id && Object.keys(ms).length : ms && ms[id] != null));
+}
+function saveClass() {
+  const old = ui.editId ? db.classes.find(x => x.id === ui.editId) : null;
+  const nom = $('#f-nom').value.trim();
+  if (!nom) { toast('Donnez un nom à la classe', true); $('#f-nom').focus(); return; }
+  const mats = [];
+  for (const row of $$('.mat-row')) {
+    const n = row.querySelector('.m-nom').value.trim(), bRaw = row.querySelector('.m-bar').value.trim().replace(',', '.');
+    if (!n && !bRaw) continue;
+    const b = Number(bRaw);
+    if (!n) { toast('Une matière n\'a pas de nom', true); row.querySelector('.m-nom').focus(); return; }
+    if (!bRaw || !(b > 0)) { toast(`Indiquez sur combien est noté(e) « ${n} »`, true); row.querySelector('.m-bar').focus(); return; }
+    mats.push({id: row.dataset.id, nom: n, bareme: b});
+  }
+  let eleves = $$('.el-row').map(r => ({id: r.dataset.id, nom: r.querySelector('.el-nom').value.trim()})).filter(e => e.nom);
+  $('#f-eleves').value.split(/\r?\n/).map(s => s.replace(/\t/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean)
+    .forEach(n => eleves.push({id: uid(), nom: n}));
+  if ($('#f-tri').checked) eleves.sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
+  const [per, type] = $('input[name="dec"]:checked').value.split('-');
+  const periodes = Number(per);
+
+  if (old && periodes < old.periodes && old.notes.slice(periodes).some(p => p && Object.values(p).some(x => Object.keys(x).length))) {
+    if (!confirm(`Les notes du ${perLabel(old, periodes)} seront effacées. Continuer ?`)) return;
+  }
+  const c = old || {id: uid(), notes: []};
+  Object.assign(c, {nom, annee: $('#f-annee').value.trim() || anneeScolaire(), base: Number($('input[name="base"]:checked').value),
+    periodes, typePeriode: type, matieres: mats, eleves});
+  // nettoyage des notes orphelines
+  const eIds = new Set(eleves.map(e => e.id)), mIds = new Set(mats.map(m => m.id));
+  c.notes = Array.from({length: periodes}, (_, p) => {
+    const src = c.notes[p] || {}, out = {};
+    for (const [e, ms] of Object.entries(src)) if (eIds.has(e)) { out[e] = {}; for (const [m, v] of Object.entries(ms)) if (mIds.has(m)) out[e][m] = v; }
+    return out;
+  });
+  if (!old) db.classes.push(c);
+  db.last = c.id; save();
+  ui = {view: 'class', classId: c.id, tab: 'notes', p: 0, editId: null};
+  render();
+  toast(old ? '✓ Classe mise à jour' : '✓ Classe créée ! Vous pouvez saisir les notes.');
+}
+
+/* ============ Événements ============ */
+const actions = {
+  home() { ui.view = 'home'; db.last = null; save(); render(); },
+  open(b) { ui = {view: 'class', classId: b.dataset.id, tab: 'notes', p: 0}; db.last = ui.classId; save(); render(); },
+  new() { ui.view = 'form'; ui.editId = null; render(); $('#f-nom').focus(); },
+  'edit-class'() { ui.view = 'form'; ui.editId = ui.classId; render(); },
+  'back-class'() { ui.view = 'class'; render(); },
+  tab(b) { ui.tab = b.dataset.k; render(); },
+  per(b) { ui.p = Number(b.dataset.p); render(); },
+  'chip-nom'(b) { const i = $('#f-nom'); i.value = b.textContent + ' '; i.focus(); },
+  'add-mat'() { addMat(); },
+  'sugg-mat'(b) { addMat(b.textContent, ''); },
+  'del-mat'(b) {
+    const row = b.closest('.mat-row'), c = ui.editId && db.classes.find(x => x.id === ui.editId);
+    if (c && hasNotes(c, 'm', row.dataset.id) && !confirm('Cette matière a déjà des notes. Elles seront effacées. Continuer ?')) return;
+    row.remove();
+  },
+  'del-el'(b) {
+    const row = b.closest('.el-row'), c = db.classes.find(x => x.id === ui.editId), nm = row.querySelector('.el-nom').value;
+    if (c && hasNotes(c, 'e', row.dataset.id) && !confirm(`Retirer ${nm} ? Ses notes seront effacées.`)) return;
+    row.remove();
+  },
+  'save-class'() { saveClass(); },
+  'del-class'() {
+    const c = db.classes.find(x => x.id === ui.editId);
+    if (!confirm(`Supprimer définitivement la classe « ${c.nom} » et toutes ses notes ?`)) return;
+    db.classes = db.classes.filter(x => x.id !== c.id); db.last = null; save();
+    ui = {view: 'home'}; render(); toast('Classe supprimée');
+  },
+  print() { printTable(); },
+  xlsx() { exportXLSX(); },
+  csv() { exportCSV(); },
+  backup() {
+    const d = new Date().toISOString().slice(0, 10);
+    download(new Blob([JSON.stringify(db, null, 1)], {type: 'application/json'}), `Cahier-de-notes_sauvegarde_${d}.json`);
+    toast('✓ Copie de sécurité téléchargée');
+  },
+  restore() { $('#restore-file').click(); },
+};
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (b && actions[b.dataset.act]) { e.preventDefault(); actions[b.dataset.act](b, e); }
+});
+
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 's-ecole') { db.ecole = t.value; save(); }
+  else if (t.id === 's-ens') { db.enseignant = t.value; save(); }
+  else if (t.matches('input.note')) onNote(t);
+});
+
+let tipTimer;
+function onNote(inp) {
+  const c = cur(), m = c.matieres.find(x => x.id === inp.dataset.m);
+  const raw = inp.value.trim().replace(',', '.');
+  let v = null, bad = false;
+  if (raw !== '') { v = Number(raw); if (!isFinite(v) || v < 0 || v > m.bareme) { bad = true; v = null; } }
+  inp.classList.toggle('err', bad);
+  setNote(c, ui.p, inp.dataset.e, m.id, v);
+  save(); updateGrid();
+  clearTimeout(tipTimer);
+  if (bad) tipTimer = setTimeout(() => toast(`Note impossible : « ${m.nom} » est noté sur ${m.bareme}`, true), 350);
+}
+
+document.addEventListener('keydown', e => {
+  const t = e.target;
+  if (!t.matches || !t.matches('input.note')) return;
+  const r = +t.dataset.r, c = +t.dataset.c, nR = cur().eleves.length, nC = cur().matieres.length;
+  let tr = null, tc = c;
+  if (e.key === 'Enter' || e.key === 'ArrowDown') { tr = r + 1; if (tr >= nR && e.key === 'Enter') { tr = 0; tc = c + 1 < nC ? c + 1 : 0; } }
+  else if (e.key === 'ArrowUp') tr = r - 1;
+  else if (e.key === 'ArrowRight' && t.selectionStart === t.value.length) { tr = r; tc = c + 1; }
+  else if (e.key === 'ArrowLeft' && t.selectionStart === 0) { tr = r; tc = c - 1; }
+  else return;
+  const next = $(`input.note[data-r="${tr}"][data-c="${tc}"]`);
+  if (next) { e.preventDefault(); next.focus(); }
+});
+document.addEventListener('focusin', e => { if (e.target.matches && e.target.matches('input.note')) setTimeout(() => e.target.select(), 0); });
+
+$('#restore-file').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (!d || !Array.isArray(d.classes)) throw 0;
+    if (!confirm(`Remplacer les données actuelles par cette copie (${d.classes.length} classe(s)) ?`)) return;
+    db = d; save(); ui = {view: 'home'}; render(); toast('✓ Copie restaurée');
+  } catch (_) { toast("Ce fichier n'est pas une copie de sécurité valide", true); }
+});
+
+let toastTimer;
+function toast(msg, bad) {
+  const t = $('#toast'); t.textContent = msg; t.className = 'show' + (bad ? ' bad' : '');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.className = '', 2800);
+}
+
+render();
+</script>
+</body>
+</html>
