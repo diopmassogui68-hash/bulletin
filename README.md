@@ -11,7 +11,8 @@ export Excel / CSV et impression.
 ```bash
 npm install
 cp .env.example .env.local   # puis renseigner l'URL et la clé publique Supabase
-npm run dev                  # http://localhost:3210
+npm run dev                  # http://localhost:3210 (Next.js)
+npm run dev:vinext           # http://localhost:3001 (version Cloudflare)
 ```
 
 ## Base de données
@@ -39,3 +40,15 @@ src/
 ```
 
 `prototype/index.html` est la première maquette (un seul fichier, sans base de données), conservée pour référence.
+
+## En ligne (Cloudflare Workers)
+
+L'application est déployée sur **https://bulletin.diopmassogui68.workers.dev** avec [vinext](https://github.com/cloudflare/vinext).
+
+```bash
+npx cf auth login        # une seule fois : connecte le compte Cloudflare
+npm run deploy:vinext    # construit et met en ligne la version actuelle
+```
+
+Configuration : `vite.config.ts` et `cloudflare.config.ts` (Worker `bulletin`, sans cache).
+Les valeurs `NEXT_PUBLIC_SUPABASE_*` de `.env.local` sont intégrées au moment de la construction.

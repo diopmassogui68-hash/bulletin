@@ -1,17 +1,8 @@
 import type { NextConfig } from "next";
 
-const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
-  },
-};
+// Pas de cacheComponents : les notes sont toujours lues en direct dans Supabase,
+// et Cloudflare (vinext) exigerait sinon un cache persistant.
+// Tailwind passe par postcss.config.mjs, utilisé à la fois par Next.js et par vinext.
+const nextConfig: NextConfig = {};
 
 export default nextConfig;
