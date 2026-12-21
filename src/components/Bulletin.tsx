@@ -1,5 +1,4 @@
 import cachet from "@/assets/cachet-directeur.png";
-import signatureMaitre from "@/assets/signature-maitresse.png";
 import type { LignePeriode } from "@/lib/calculs";
 import { APPRECIATIONS, apprec, fmt } from "@/lib/calculs";
 import type { Classe, Matiere, NotesMap } from "@/lib/types";
@@ -49,21 +48,21 @@ export function Bulletin({
   return (
     <article className="bul-page" data-eleve={ligne.e.id} aria-label={`Bulletin de ${ligne.e.nom}`}>
       <div className="bul-entete-g">
-        <div>IEF : {entete.ief}</div>
-        <div>ECOLE : {entete.ecole}</div>
-        <div>CLASSE : {classe.nom}</div>
-        <div>EFFECTIF : {effectif}</div>
+        <div><u>IEF</u> : {entete.ief}</div>
+        <div><u>ECOLE</u> : {entete.ecole}</div>
+        <div><u>CLASSE</u> : {classe.nom}</div>
+        <div><u>EFFECTIF</u> : {effectif}</div>
       </div>
       <div className="bul-entete-d">
-        <div>ANNÉE SCOLAIRE : {classe.annee.replace("-", "/")}</div>
+        <div><u>ANNÉE SCOLAIRE</u> : {classe.annee.replace("-", "/")}</div>
         <div>
           {p + 1}
           <sup>{p === 0 ? "er" : "e"}</sup> {periode}
         </div>
       </div>
 
-      <div className="bul-prenoms">Prénoms : {prenoms}</div>
-      <div className="bul-nom">Nom : {nom}</div>
+      <div className="bul-prenoms"><u>Prénoms</u> : {prenoms}</div>
+      <div className="bul-nom"><u>Nom</u> : {nom}</div>
 
       <div className="bul-trait" style={{ top: "74.3mm" }} />
       <div className="bul-titre">BULLETIN DE NOTES</div>
@@ -130,7 +129,7 @@ export function Bulletin({
                 <>
                   {ligne.rang}
                   <sup>{ligne.rang === 1 ? "er" : "e"}</sup>
-                  {ligne.ex && " ex æquo"}
+                  {ligne.ex && " ex"}
                 </>
               )}
             </td>
@@ -145,8 +144,6 @@ export function Bulletin({
       </div>
       {/* eslint-disable-next-line @next/next/no-img-element -- image fixe imprimée telle quelle */}
       <img className="bul-cachet" src={cachet.src} alt="Cachet et signature du directeur" style={{ top: `${199.6 + decalage}mm` }} />
-      {/* eslint-disable-next-line @next/next/no-img-element -- image fixe imprimée telle quelle */}
-      <img className="bul-sign-maitre" src={signatureMaitre.src} alt="Signature de la maîtresse" style={{ top: `${199.6 + decalage}mm` }} />
       <div className="bul-parents" style={{ top: `${213.6 + decalage}mm` }}>Les parents</div>
     </article>
   );

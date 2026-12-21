@@ -43,6 +43,14 @@ async function toutesLesNotes(classeId: string) {
   return out;
 }
 
+/** Noms officiels des matières : « LC » → « Langue et communication », « Recitation et chants » → « Récitation ou chant ». */
+function nomCorrige(nom: string): string | null {
+  const n = nom.trim();
+  if (/^lc(\s*\(\s*langue et communication\s*\))?$/i.test(n)) return "Langue et communication";
+  if (/^r[ée]citation\s+(et|ou)\s+chants?$/i.test(n) && n !== "Récitation ou chant") return "Récitation ou chant";
+  return null;
+}
+
 export async function chargerClasse(id: string): Promise<ClasseComplete | null> {
   const sb = supabase();
   const [c, m, e, n] = await Promise.all([
@@ -57,9 +65,18 @@ export async function chargerClasse(id: string): Promise<ClasseComplete | null> 
   for (const r of n) {
     ((notes[r.periode] ??= {})[r.eleve_id] ??= {})[r.matiere_id] = Number(r.valeur);
   }
+  const matieres = (check(m) as Matiere[]).map((x) => ({ ...x, bareme: Number(x.bareme) }));
+  for (const x of matieres) {
+    const nouveau = nomCorrige(x.nom);
+    if (nouveau) {
+      x.nom = nouveau;
+      // Corrige aussi la base, une fois pour toutes (.then lance la requête, sans bloquer l'affichage).
+      sb.from("matieres").update({ nom: nouveau }).eq("id", x.id).then(() => {});
+    }
+  }
   return {
     classe,
-    matieres: (check(m) as Matiere[]).map((x) => ({ ...x, bareme: Number(x.bareme) })),
+    matieres,
     eleves: check(e) as Eleve[],
     notes,
   };
