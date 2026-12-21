@@ -29,7 +29,7 @@ const rangCourt = (r: { rang: number | null; ex: boolean }) =>
   r.rang == null ? "" : `${r.rang === 1 ? "1er" : `${r.rang}e`}${r.ex ? " ex" : ""}`;
 
 /** Dernière période qui contient au moins une note : c'est là qu'on travaille en ce moment. */
-function periodeEnCours(d: ClasseComplete) {
+export function periodeEnCours(d: ClasseComplete) {
   for (let p = d.classe.periodes - 1; p > 0; p--) {
     if (Object.values(d.notes[p] ?? {}).some((x) => Object.keys(x).length)) return p;
   }
@@ -177,7 +177,10 @@ export function ClasseVue() {
               </button>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <button className="btn btn-pri" onClick={() => exporter("imprimer")}>Imprimer</button>
+              <Link href={`/classes/${c.id}/bulletins${v === "annee" ? "" : `?p=${v}`}`} className="btn btn-pri">
+                Bulletins
+              </Link>
+              <button className="btn" onClick={() => exporter("imprimer")}>Imprimer</button>
               <button className="btn" onClick={() => exporter("excel")}>Excel</button>
               <button className="btn" onClick={() => exporter("csv")}>CSV</button>
             </div>

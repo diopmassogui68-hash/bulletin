@@ -120,6 +120,7 @@ const esc = (s: unknown) =>
 
 export function imprimer(t: Tableau, ecole: string) {
   const zone = document.getElementById("zone-impression") ?? document.body.appendChild(Object.assign(document.createElement("div"), { id: "zone-impression" }));
+  zone.className = "";
   const auj = new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
   const cell = (v: Valeur) => (v == null ? "" : typeof v === "number" ? fmt(v) : esc(v));
   zone.innerHTML = `
@@ -137,6 +138,21 @@ export function imprimer(t: Tableau, ecole: string) {
     document.head.appendChild(style);
   }
   style.textContent = `@page{size:A4 ${t.entetes.length > 7 ? "landscape" : "portrait"};margin:12mm}`;
+  window.print();
+}
+
+/** Imprime des feuilles A4 déjà dessinées à l'écran (bulletins), sans marge. */
+export function imprimerFeuilles(feuilles: Element[]) {
+  const zone = document.getElementById("zone-impression") ?? document.body.appendChild(Object.assign(document.createElement("div"), { id: "zone-impression" }));
+  zone.className = "bulletins";
+  zone.innerHTML = feuilles.map((f) => f.outerHTML).join("");
+  let style = document.getElementById("style-page");
+  if (!style) {
+    style = document.createElement("style");
+    style.id = "style-page";
+    document.head.appendChild(style);
+  }
+  style.textContent = "@page{size:A4 portrait;margin:0}";
   window.print();
 }
 
