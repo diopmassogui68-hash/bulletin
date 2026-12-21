@@ -1,4 +1,5 @@
 import cachet from "@/assets/cachet-directeur.png";
+import signatureMaitre from "@/assets/signature-maitresse.png";
 import type { LignePeriode } from "@/lib/calculs";
 import { fmt } from "@/lib/calculs";
 import type { Classe, Matiere, NotesMap } from "@/lib/types";
@@ -155,6 +156,8 @@ export function Bulletin({
       </div>
       {/* eslint-disable-next-line @next/next/no-img-element -- image fixe imprimée telle quelle */}
       <img className="bul-cachet" src={cachet.src} alt="Cachet et signature du directeur" style={{ top: `${199.6 + decalage}mm` }} />
+      {/* eslint-disable-next-line @next/next/no-img-element -- image fixe imprimée telle quelle */}
+      <img className="bul-sign-maitre" src={signatureMaitre.src} alt="Signature de la maîtresse" style={{ top: `${197.2 + decalage}mm` }} />
       <div className="bul-parents" style={{ top: `${213.6 + decalage}mm` }}>Les parents</div>
     </article>
   );

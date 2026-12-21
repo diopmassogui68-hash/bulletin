@@ -9,18 +9,18 @@ import { imprimerFeuilles } from "@/lib/export";
 import type { ClasseComplete } from "@/lib/types";
 import { Bulletin, type EnTeteBulletin } from "./Bulletin";
 import { periodeEnCours } from "./ClasseVue";
-import { Chargement, useCoquille } from "./Coquille";
+import { Chargement } from "./Coquille";
 import { useToast } from "./Toast";
 
-const CLE_ENTETE = "cahier:entete-bulletin";
+const CLE_ENTETE = "cahier:entete-bulletin-v2";
 const ENTETE_DEFAUT: EnTeteBulletin = { ief: "THIÈS – VILLE", ecole: "PARCELLES ASSAINIES 2" };
 
-function lireEntete(ecoleParDefaut: string): EnTeteBulletin {
+function lireEntete(): EnTeteBulletin {
   try {
     const e = JSON.parse(localStorage.getItem(CLE_ENTETE) ?? "null") as EnTeteBulletin | null;
     if (e) return e;
   } catch {}
-  return { ...ENTETE_DEFAUT, ecole: ecoleParDefaut.trim().toUpperCase() || ENTETE_DEFAUT.ecole };
+  return ENTETE_DEFAUT;
 }
 
 export function BulletinsVue() {
@@ -28,7 +28,6 @@ export function BulletinsVue() {
   const recherche = useSearchParams();
   const router = useRouter();
   const toast = useToast();
-  const { params } = useCoquille();
   const [d, setD] = useState<ClasseComplete | null>(null);
   const [p, setP] = useState(0);
   const [enteteSaisi, setEntete] = useState<EnTeteBulletin | null>(null);
@@ -52,7 +51,7 @@ export function BulletinsVue() {
 
   function changerEntete(champ: keyof EnTeteBulletin, valeur: string) {
     setEntete((old) => {
-      const e = { ...(old ?? lireEntete(params.ecole)), [champ]: valeur.toUpperCase() };
+      const e = { ...(old ?? lireEntete()), [champ]: valeur.toUpperCase() };
       localStorage.setItem(CLE_ENTETE, JSON.stringify(e));
       return e;
     });
@@ -60,7 +59,7 @@ export function BulletinsVue() {
 
   if (!d) return <Chargement texte="Préparation des bulletins…" />;
   // Lu seulement une fois la classe chargée, donc toujours dans le navigateur.
-  const entete = enteteSaisi ?? lireEntete(params.ecole);
+  const entete = enteteSaisi ?? lireEntete();
 
   const c = d.classe;
   const lignes = calcPeriode(c, d.matieres, d.eleves, d.notes, p);
