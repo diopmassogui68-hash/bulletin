@@ -116,16 +116,16 @@ export function stats(rows: { moy: number | null }[], base: number): Stats {
   };
 }
 
-export type Appreciation = { texte: string; ton: "tb" | "b" | "ab" | "p" | "i" };
+/** Les appréciations, de la meilleure à la plus faible. Seuils sur 10 : 9, 8, 7, 6, 5, puis Faible. */
+export const APPRECIATIONS = ["Excellent", "Très satisfaisant", "Satisfaisant", "Assez bien", "Passable", "Faible"] as const;
+export type Appreciation = { texte: (typeof APPRECIATIONS)[number]; ton: "ok" | "i" };
 
 export function apprec(moy: number | null, base: number): Appreciation | null {
   if (moy == null) return null;
-  const r = moy / base;
-  if (r >= 0.8) return { texte: "Très bien", ton: "tb" };
-  if (r >= 0.7) return { texte: "Bien", ton: "b" };
-  if (r >= 0.6) return { texte: "Assez bien", ton: "ab" };
-  if (r >= 0.5) return { texte: "Passable", ton: "p" };
-  return { texte: "Insuffisant", ton: "i" };
+  // Sur la moyenne affichée (2 décimales) : 8,995 s'affiche 9,00 donc compte comme 9.
+  const sur10 = ((Math.round(moy * 100) / 100) * 10) / base;
+  const i = sur10 >= 9 ? 0 : sur10 >= 8 ? 1 : sur10 >= 7 ? 2 : sur10 >= 6 ? 3 : sur10 >= 5 ? 4 : 5;
+  return { texte: APPRECIATIONS[i], ton: i === 5 ? "i" : "ok" };
 }
 
 export const rangTxt = (r: Classable, long = false) =>

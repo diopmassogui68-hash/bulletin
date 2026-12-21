@@ -1,21 +1,8 @@
 import cachet from "@/assets/cachet-directeur.png";
 import signatureMaitre from "@/assets/signature-maitresse.png";
 import type { LignePeriode } from "@/lib/calculs";
-import { fmt } from "@/lib/calculs";
+import { APPRECIATIONS, apprec, fmt } from "@/lib/calculs";
 import type { Classe, Matiere, NotesMap } from "@/lib/types";
-
-/** Les 4 appréciations du bulletin officiel, de la meilleure à la plus faible. */
-export const APPRECIATIONS = ["Excellent", "Très satisfaisant", "Satisfaisant", "Peu satisfaisant"] as const;
-
-/** Seuils en proportion de la moyenne : sur 10 → 8 ; 7 ; 5. */
-export function appreciationBulletin(moy: number | null, base: number): (typeof APPRECIATIONS)[number] | null {
-  if (moy == null) return null;
-  const r = moy / base;
-  if (r >= 0.8) return "Excellent";
-  if (r >= 0.7) return "Très satisfaisant";
-  if (r >= 0.5) return "Satisfaisant";
-  return "Peu satisfaisant";
-}
 
 /** « Mame Diarra Ndiaye » → prénoms « Mame Diarra », nom « Ndiaye ». */
 export function separerNom(complet: string) {
@@ -48,7 +35,7 @@ export function Bulletin({
 }) {
   const { prenoms, nom } = separerNom(ligne.e.nom);
   const totMax = matieres.reduce((s, m) => s + m.bareme, 0);
-  const ap = appreciationBulletin(ligne.moy, classe.base);
+  const ap = apprec(ligne.moy, classe.base)?.texte;
   const periode = classe.type_periode.toUpperCase();
 
   // Le modèle a 5 matières : la 1re ligne est plus haute. Au-delà, les lignes se partagent la hauteur.
@@ -105,11 +92,13 @@ export function Bulletin({
               <td className="bul-c">{nb(m.bareme)}</td>
               {i === 0 && (
                 <td rowSpan={matieres.length} className="bul-apprec">
-                  {APPRECIATIONS.map((a) => (
-                    <span key={a} className={a === ap ? "bul-choisie" : undefined}>
-                      {a}
-                    </span>
-                  ))}
+                  <div className="bul-apprec-liste" style={{ height: `${hauteurCorps - 1.6}mm` }}>
+                    {APPRECIATIONS.map((a) => (
+                      <span key={a} className={a === ap ? "bul-choisie" : undefined}>
+                        {a}
+                      </span>
+                    ))}
+                  </div>
                 </td>
               )}
             </tr>
