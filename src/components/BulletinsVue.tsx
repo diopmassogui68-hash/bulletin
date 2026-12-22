@@ -10,6 +10,7 @@ import type { ClasseComplete } from "@/lib/types";
 import { Bulletin, type EnTeteBulletin } from "./Bulletin";
 import { periodeEnCours } from "./ClasseVue";
 import { Chargement } from "./Coquille";
+import { ListeResultats } from "./ListeResultats";
 import { useToast } from "./Toast";
 
 const CLE_ENTETE = "cahier:entete-bulletin-v2";
@@ -32,6 +33,7 @@ export function BulletinsVue() {
   const [p, setP] = useState(0);
   const [enteteSaisi, setEntete] = useState<EnTeteBulletin | null>(null);
   const feuilles = useRef<HTMLDivElement>(null);
+  const liste = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let actif = true;
@@ -71,6 +73,11 @@ export function BulletinsVue() {
     if (choisies.length) imprimerFeuilles(choisies);
   };
 
+  const imprimerListe = () => {
+    const f = liste.current?.querySelector(".liste-page");
+    if (f) imprimerFeuilles([f]);
+  };
+
   return (
     <div className="mx-auto max-w-[1400px]">
       <header className="mb-3 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
@@ -101,9 +108,18 @@ export function BulletinsVue() {
             <input className="champ w-60" value={entete.ecole} onChange={(e) => changerEntete("ecole", e.target.value)} />
           </label>
         </div>
-        <button className="btn btn-pri btn-grand" onClick={() => imprimer()} disabled={!d.eleves.length}>
-          Imprimer les {d.eleves.length} bulletins
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            className="btn btn-grand"
+            onClick={imprimerListe}
+            disabled={!d.eleves.length}
+          >
+            Imprimer la liste
+          </button>
+          <button className="btn btn-pri btn-grand" onClick={() => imprimer()} disabled={!d.eleves.length}>
+            Imprimer les {d.eleves.length} bulletins
+          </button>
+        </div>
       </div>
 
       {incomplets > 0 && (
@@ -113,6 +129,19 @@ export function BulletinsVue() {
             : `${incomplets} élève${incomplets > 1 ? "s ont" : " a"} des notes manquantes : leur bulletin aura des cases vides.`}{" "}
           Pour enregistrer en PDF, choisissez « Enregistrer au format PDF » dans la fenêtre d&apos;impression.
         </p>
+      )}
+
+      {d.eleves.length > 0 && (
+        <div className="bul-apercu overflow-x-auto pb-0">
+          <section className="flex flex-col items-end gap-1.5">
+            <button className="lien text-sm" onClick={imprimerListe}>
+              Imprimer la liste des résultats
+            </button>
+            <div ref={liste} className="contents">
+              <ListeResultats classe={c} matieres={d.matieres} p={p} lignes={lignes} entete={entete} />
+            </div>
+          </section>
+        </div>
       )}
 
       <div ref={feuilles} className="bul-apercu overflow-x-auto">

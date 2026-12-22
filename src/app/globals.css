@@ -161,11 +161,30 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
 .bul-cachet { left: 148.5mm; width: 52.1mm; height: auto; }
 .bul-parents { left: 0; width: 210mm; text-align: center; font-size: 16.5pt; text-decoration: underline; text-underline-offset: 1.2mm; }
 
+/* Liste des résultats (A4) */
+.liste-page {
+  width: 210mm; min-height: 297mm; box-sizing: border-box; padding: 20mm 20mm 15mm; background: #fff; color: #000;
+  font-family: "Times New Roman", Times, "Liberation Serif", serif; font-weight: 700; font-size: 13pt;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.liste-page u { text-underline-offset: 0.7mm; text-decoration-thickness: 0.25mm; }
+.liste-page sup { font-size: 60%; vertical-align: 0.55em; line-height: 0; }
+.liste-entete { display: flex; justify-content: space-between; line-height: 6.2mm; }
+.liste-titre { margin: 8mm 0 6mm; padding: 2mm 0; border-top: 0.75mm solid #000; border-bottom: 0.75mm solid #000; text-align: center; font-family: Calibri, Carlito, "Segoe UI", Arial, sans-serif; font-weight: 400; font-size: 18pt; }
+.liste-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.liste-table th, .liste-table td { border: 0.35mm solid #000; padding: 0 2mm; font-size: 12pt; line-height: 1.1; }
+.liste-table thead th { background: #6d6d6d; color: #fff; font-weight: 400; height: 8.5mm; text-align: center; }
+.liste-table thead { display: table-header-group; }
+.liste-table tr { break-inside: avoid; }
+.liste-nom { font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.liste-c { text-align: center; white-space: nowrap; }
+.bul-apercu .liste-page { box-shadow: 0 1px 3px rgba(23,32,58,.25); flex: none; }
+
 /* Aperçu à l'écran */
 .bul-apercu { display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 8px 0 40px; }
 .bul-apercu .bul-page { box-shadow: 0 1px 3px rgba(23,32,58,.25); flex: none; }
 
 @media print {
   #zone-impression.bulletins { font-family: inherit; font-size: inherit; }
-  #zone-impression.bulletins .bul-page { box-shadow: none; }
+  #zone-impression.bulletins .bul-page, #zone-impression.bulletins .liste-page { box-shadow: none; }
 }
