@@ -46,7 +46,6 @@ export function ListeResultats({
 
       <table className="liste-table">
         <colgroup>
-          <col style={{ width: "12mm" }} />
           <col />
           <col style={{ width: "28mm" }} />
           <col style={{ width: "28mm" }} />
@@ -54,17 +53,15 @@ export function ListeResultats({
         </colgroup>
         <thead>
           <tr>
-            <th>N°</th>
-            <th>Prénoms et Nom</th>
+            <th>Nom de l&apos;élève</th>
             <th>Total / {nb(totMax)}</th>
             <th>Moyenne / {classe.base}</th>
             <th>Rang</th>
           </tr>
         </thead>
         <tbody>
-          {tries.map((l, i) => (
+          {tries.map((l) => (
             <tr key={l.e.id} style={{ height: `${hauteur}mm` }}>
-              <td className="liste-c">{i + 1}</td>
               <td className="liste-nom">{l.e.nom}</td>
               <td className="liste-c">{l.n ? nb(l.total) : ""}</td>
               <td className="liste-c">{l.moy == null ? "" : fmt(l.moy)}</td>

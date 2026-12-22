@@ -180,6 +180,9 @@ export function ClasseVue() {
               <Link href={`/classes/${c.id}/bulletins${v === "annee" ? "" : `?p=${v}`}`} className="btn btn-pri">
                 Bulletins
               </Link>
+              <Link href={`/classes/${c.id}/bulletins?${v === "annee" ? "" : `p=${v}&`}liste`} className="btn">
+                Liste
+              </Link>
               <button className="btn" onClick={() => exporter("imprimer")}>Imprimer</button>
               <button className="btn" onClick={() => exporter("excel")}>Excel</button>
               <button className="btn" onClick={() => exporter("csv")}>CSV</button>

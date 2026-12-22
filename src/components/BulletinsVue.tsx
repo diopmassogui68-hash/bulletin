@@ -59,6 +59,8 @@ export function BulletinsVue() {
     });
   }
 
+  const seuleListe = recherche.has("liste");
+
   if (!d) return <Chargement texte="Préparation des bulletins…" />;
   // Lu seulement une fois la classe chargée, donc toujours dans le navigateur.
   const entete = enteteSaisi ?? lireEntete();
@@ -82,8 +84,10 @@ export function BulletinsVue() {
     <div className="mx-auto max-w-[1400px]">
       <header className="mb-3 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
         <div className="flex flex-wrap items-baseline gap-x-4">
-          <h1 className="text-[1.75rem] font-bold leading-tight">Bulletins de {c.nom}</h1>
-          <p className="text-crayon">{d.eleves.length} élèves, une feuille A4 par élève</p>
+          <h1 className="text-[1.75rem] font-bold leading-tight">{seuleListe ? "Liste des résultats" : "Bulletins"} de {c.nom}</h1>
+          <p className="text-crayon">
+            {seuleListe ? `${d.eleves.length} élèves : total, moyenne et rang` : `${d.eleves.length} élèves, une feuille A4 par élève`}
+          </p>
         </div>
         <Link href={`/classes/${c.id}`} className="lien">
           Retour aux notes
@@ -110,15 +114,17 @@ export function BulletinsVue() {
         </div>
         <div className="flex flex-wrap gap-2">
           <button
-            className="btn btn-grand"
+            className={`btn btn-grand${seuleListe ? " btn-pri" : ""}`}
             onClick={imprimerListe}
             disabled={!d.eleves.length}
           >
             Imprimer la liste
           </button>
-          <button className="btn btn-pri btn-grand" onClick={() => imprimer()} disabled={!d.eleves.length}>
-            Imprimer les {d.eleves.length} bulletins
-          </button>
+          {!seuleListe && (
+            <button className="btn btn-pri btn-grand" onClick={() => imprimer()} disabled={!d.eleves.length}>
+              Imprimer les {d.eleves.length} bulletins
+            </button>
+          )}
         </div>
       </div>
 
@@ -144,7 +150,7 @@ export function BulletinsVue() {
         </div>
       )}
 
-      <div ref={feuilles} className="bul-apercu overflow-x-auto">
+      <div ref={feuilles} className={`bul-apercu overflow-x-auto${seuleListe ? " hidden" : ""}`}>
         {lignes.map((l) => (
           <section key={l.e.id} className="flex flex-col items-end gap-1.5">
             <button className="lien text-sm" onClick={() => imprimer(l.e.id)}>
